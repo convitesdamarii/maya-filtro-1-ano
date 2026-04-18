@@ -9,6 +9,9 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* CORREÇÃO: Espelha a câmera frontal para parecer um espelho real */
+  transform: scaleX(-1);
+  -webkit-transform: scaleX(-1);
 }
 
 /* Moldura */
@@ -19,6 +22,7 @@ body {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  z-index: 1; /* Garante que a moldura fique sobre o vídeo */
 }
 
 /* Botões */
@@ -29,6 +33,7 @@ body {
   display: flex;
   justify-content: center;
   gap: 30px;
+  z-index: 2; /* CORREÇÃO: Garante que os botões fiquem na frente da moldura */
 }
 
 /* Botão estilo Instagram */
@@ -39,6 +44,8 @@ button {
   border: 4px solid #FFD54F;
   background: white;
   overflow: hidden;
+  cursor: pointer; /* Adiciona a mãozinha ao passar o mouse/dedo */
+  padding: 0;      /* Remove paddings internos que podem esconder a imagem */
 }
 
 /* Ícone preenchido TOTAL */
@@ -46,4 +53,5 @@ button img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block; /* Remove espaços vazios na base da imagem */
 }

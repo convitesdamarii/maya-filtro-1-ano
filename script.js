@@ -1,11 +1,10 @@
 const video = document.getElementById('camera');
+const overlay = document.querySelector('.overlay'); // Pega a imagem da moldura
 
 let currentFacingMode = "user";
 let currentStream = null;
 
-/* INICIAR CÂMERA HD */
 async function startCamera() {
-
   if (currentStream) {
     currentStream.getTracks().forEach(track => track.stop());
   }
@@ -23,36 +22,48 @@ async function startCamera() {
     currentStream = stream;
 
   } catch (error) {
-    alert("Erro ao acessar câmera");
+    alert("Erro ao acessar câmera. Verifique as permissões do navegador.");
     console.log(error);
   }
 }
 
-/* TROCAR CÂMERA */
 function switchCamera() {
-  currentFacingMode =
-    currentFacingMode === "user" ? "environment" : "user";
-
+  currentFacingMode = currentFacingMode === "user" ? "environment" : "user";
+  
+  // Ajuste visual: Remove o espelhamento se usar a câmera traseira
+  if (currentFacingMode === "environment") {
+    video.style.transform = "scaleX(1)";
+  } else {
+    video.style.transform = "scaleX(-1)";
+  }
+  
   startCamera();
 }
 
-/* TIRAR FOTO */
 function takePhoto() {
-
   const canvas = document.createElement('canvas');
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
-
   const ctx = canvas.getContext('2d');
 
-  // IMPORTANTE: sem espelhamento
-  ctx.drawImage(video, 0, 0);
+  // 1. Lógica para a foto não sair invertida se for a frontal
+  if (currentFacingMode === "user") {
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+  }
 
+  // 2. Desenha o que está passando no vídeo
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  // 3. Volta o canvas ao normal para desenhar a moldura por cima
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(overlay, 0, 0, canvas.width, canvas.height);
+
+  // 4. Salva a foto
   const link = document.createElement('a');
-  link.download = 'foto.png';
+  link.download = `filtro_${Date.now()}.png`; // Nome único para cada foto
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
 
-/* INICIAR */
 startCamera();
